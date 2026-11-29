@@ -2593,7 +2593,7 @@ function_train_round(struct FunctionTrain * ain, double epsilon,
 
     double delta = function_train_norm2(a);
     delta = delta * epsilon / sqrt(a->dim-1);
-    //double delta = epsilon;
+    delta *= delta; /* truncated_svd compares squared singular values. */
 
     /* printf("Rounding Starting norm = %G\n",function_train_norm2(a)); */
 //    printf("begin orho\n");
@@ -2694,7 +2694,7 @@ function_train_round_maxrank_all(struct FunctionTrain * ain, double epsilon,
 
     double delta = function_train_norm2(a);
     delta = delta * epsilon / sqrt(a->dim-1);
-    //double delta = epsilon;
+    delta *= delta; /* truncated_svd compares squared singular values. */
 
     /* printf("Rounding Starting norm = %G\n",function_train_norm2(a)); */
 //    printf("begin orho\n");

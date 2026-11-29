@@ -441,6 +441,31 @@ void Test_function_train_quadratic2(CuTest * tc)
     all_opts_free(NULL,opts,qmopts,fopts);
 }
 
+static void Test_function_train_round_relative_tolerance(CuTest * tc)
+{
+    struct OpeOpts * opts = ope_opts_alloc(LEGENDRE);
+    struct OneApproxOpts * one = one_approx_opts_alloc(POLYNOMIAL, opts);
+    struct MultiApproxOpts * multi = multi_approx_opts_alloc(2);
+    multi_approx_opts_set_all_same(multi, one);
+
+    /* Dropping the y term incurs a relative L2 error of about 3e-4. */
+    double coeffs[2] = {1.0, 3e-4}, offsets[2] = {0.0, 0.0};
+    double tol = 1e-6;
+    struct FunctionTrain * f = function_train_linear(coeffs, 1, offsets, 1, multi);
+    struct FunctionTrain * rounded = function_train_round(f, tol, multi);
+    struct FunctionTrain * capped = function_train_round_maxrank_all(f, tol, multi, 2);
+    double norm = function_train_norm2(f);
+    double error = function_train_norm2diff(f, rounded) / norm;
+    double capped_error = function_train_norm2diff(f, capped) / norm;
+
+    function_train_free(capped);
+    function_train_free(rounded);
+    function_train_free(f);
+    all_opts_free(NULL, opts, one, multi);
+    CuAssertDblEquals(tc, 0.0, error, tol);
+    CuAssertDblEquals(tc, 0.0, capped_error, tol);
+}
+
 void Test_function_train_sum_function_train_round(CuTest * tc)
 {
     printf("Testing Function: function_train_sum and ft_round \n");
@@ -3139,6 +3164,7 @@ CuSuite * CLinalgFuncTrainGetSuite(){
     SUITE_ADD_TEST(suite, Test_function_train_linear);
     SUITE_ADD_TEST(suite, Test_function_train_quadratic);
     SUITE_ADD_TEST(suite, Test_function_train_quadratic2);
+    SUITE_ADD_TEST(suite, Test_function_train_round_relative_tolerance);
     SUITE_ADD_TEST(suite, Test_function_train_sum_function_train_round);
     SUITE_ADD_TEST(suite, Test_function_train_sum_function_train_round_max_rank);
     SUITE_ADD_TEST(suite, Test_function_train_scale);
